@@ -1,0 +1,745 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Grow - Private Property Investment Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: properties
+    description: Property investment deals
+  - name: investors
+    description: Investor management
+  - name: investments
+    description: Individual investment records
+  - name: distributions
+    description: Return distributions to investors
+  - name: dashboard
+    description: Dashboard summary data
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List all property investment deals
+      responses:
+        "200":
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Create a new property deal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get a property by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProperty
+      tags: [properties]
+      summary: Update a property deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PropertyUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteProperty
+      tags: [properties]
+      summary: Delete a property deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /investors:
+    get:
+      operationId: listInvestors
+      tags: [investors]
+      summary: List all investors
+      responses:
+        "200":
+          description: List of investors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Investor"
+    post:
+      operationId: createInvestor
+      tags: [investors]
+      summary: Add a new investor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestorInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investor"
+
+  /investors/{id}:
+    get:
+      operationId: getInvestor
+      tags: [investors]
+      summary: Get investor by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Investor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investor"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateInvestor
+      tags: [investors]
+      summary: Update investor details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestorUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investor"
+        "404":
+          description: Not found
+
+  /investments:
+    get:
+      operationId: listInvestments
+      tags: [investments]
+      summary: List all investments (optionally filter by property or investor)
+      parameters:
+        - name: propertyId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: investorId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of investments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Investment"
+    post:
+      operationId: createInvestment
+      tags: [investments]
+      summary: Record a new investment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investment"
+
+  /investments/{id}:
+    get:
+      operationId: getInvestment
+      tags: [investments]
+      summary: Get investment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Investment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investment"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateInvestment
+      tags: [investments]
+      summary: Update investment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Investment"
+        "404":
+          description: Not found
+
+  /distributions:
+    get:
+      operationId: listDistributions
+      tags: [distributions]
+      summary: List all return distributions
+      parameters:
+        - name: propertyId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: investorId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of distributions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Distribution"
+    post:
+      operationId: createDistribution
+      tags: [distributions]
+      summary: Record a return distribution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DistributionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Distribution"
+
+  /distributions/{id}:
+    get:
+      operationId: getDistribution
+      tags: [distributions]
+      summary: Get distribution by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Distribution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Distribution"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateDistribution
+      tags: [distributions]
+      summary: Update distribution status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DistributionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Distribution"
+        "404":
+          description: Not found
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get overall platform summary stats
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent platform activity (investments + distributions)
+      responses:
+        "200":
+          description: Recent activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/property-breakdown:
+    get:
+      operationId: getPropertyBreakdown
+      tags: [dashboard]
+      summary: Get investment breakdown per property
+      responses:
+        "200":
+          description: Per-property breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PropertyBreakdown"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    Property:
+      type: object
+      required: [id, name, location, targetAmount, raisedAmount, status, expectedReturn, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        description:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        targetAmount:
+          type: number
+        raisedAmount:
+          type: number
+        status:
+          type: string
+          enum: [fundraising, active, completed, closed]
+        expectedReturn:
+          type: number
+        actualReturn:
+          type: ["number", "null"]
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    PropertyInput:
+      type: object
+      required: [name, location, targetAmount, expectedReturn]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        location:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        imageUrl:
+          type: string
+        targetAmount:
+          type: number
+        expectedReturn:
+          type: number
+        startDate:
+          type: string
+        endDate:
+          type: string
+
+    PropertyUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        targetAmount:
+          type: number
+        raisedAmount:
+          type: number
+        status:
+          type: string
+          enum: [fundraising, active, completed, closed]
+        expectedReturn:
+          type: number
+        actualReturn:
+          type: number
+        startDate:
+          type: string
+        endDate:
+          type: string
+
+    Investor:
+      type: object
+      required: [id, name, email, phone, status, totalInvested, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        idNumber:
+          type: ["string", "null"]
+        bankAccount:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive, pending]
+        totalInvested:
+          type: number
+        createdAt:
+          type: string
+
+    InvestorInput:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+        idNumber:
+          type: string
+        bankAccount:
+          type: string
+
+    InvestorUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        idNumber:
+          type: string
+        bankAccount:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, pending]
+
+    Investment:
+      type: object
+      required: [id, investorId, propertyId, amount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        investorId:
+          type: integer
+        investorName:
+          type: ["string", "null"]
+        propertyId:
+          type: integer
+        propertyName:
+          type: ["string", "null"]
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [pending, confirmed, active, returned]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    InvestmentInput:
+      type: object
+      required: [investorId, propertyId, amount]
+      properties:
+        investorId:
+          type: integer
+        propertyId:
+          type: integer
+        amount:
+          type: number
+        notes:
+          type: string
+
+    InvestmentUpdate:
+      type: object
+      properties:
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [pending, confirmed, active, returned]
+        notes:
+          type: string
+
+    Distribution:
+      type: object
+      required: [id, investorId, propertyId, amount, type, status, createdAt]
+      properties:
+        id:
+          type: integer
+        investorId:
+          type: integer
+        investorName:
+          type: ["string", "null"]
+        propertyId:
+          type: integer
+        propertyName:
+          type: ["string", "null"]
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [return, dividend, capital]
+        status:
+          type: string
+          enum: [scheduled, processing, paid, failed]
+        scheduledDate:
+          type: ["string", "null"]
+        paidDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DistributionInput:
+      type: object
+      required: [investorId, propertyId, amount, type]
+      properties:
+        investorId:
+          type: integer
+        propertyId:
+          type: integer
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [return, dividend, capital]
+        scheduledDate:
+          type: string
+        notes:
+          type: string
+
+    DistributionUpdate:
+      type: object
+      properties:
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [scheduled, processing, paid, failed]
+        scheduledDate:
+          type: string
+        paidDate:
+          type: string
+        notes:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [totalProperties, totalInvestors, totalRaised, totalDistributed, activeDeals, pendingDistributions]
+      properties:
+        totalProperties:
+          type: integer
+        totalInvestors:
+          type: integer
+        totalRaised:
+          type: number
+        totalDistributed:
+          type: number
+        activeDeals:
+          type: integer
+        pendingDistributions:
+          type: number
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, amount, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [investment, distribution]
+        description:
+          type: string
+        amount:
+          type: number
+        investorName:
+          type: ["string", "null"]
+        propertyName:
+          type: ["string", "null"]
+        status:
+          type: string
+        createdAt:
+          type: string
+
+    PropertyBreakdown:
+      type: object
+      required: [propertyId, propertyName, totalInvested, investorCount, distributed, status]
+      properties:
+        propertyId:
+          type: integer
+        propertyName:
+          type: string
+        totalInvested:
+          type: number
+        investorCount:
+          type: integer
+        distributed:
+          type: number
+        status:
+          type: string
